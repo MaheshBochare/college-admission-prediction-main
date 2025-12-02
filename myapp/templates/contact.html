@@ -1,0 +1,389 @@
+<!-- templates/contact.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Us - KCET Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contact-hero {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 60px 0;
+        text-align: center;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 50px;
+    }
+
+    .contact-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .contact-container {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .contact-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: var(--shadow-lg);
+        padding: 40px;
+        margin-bottom: 30px;
+    }
+
+    .contact-form .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--dark-color);
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 12px 15px;
+        transition: var(--transition);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+    }
+
+    textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .btn-submit {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        padding: 12px 40px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-submit:hover {
+        background: var(--gradient-accent);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-submit:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .contact-info {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+        height: 100%;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 25px;
+        padding: 15px;
+        border-radius: 8px;
+        transition: var(--transition);
+    }
+
+    .info-item:hover {
+        background: white;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .info-icon {
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin-right: 15px;
+        min-width: 30px;
+    }
+
+    .info-content h5 {
+        margin-bottom: 5px;
+        color: var(--secondary-color);
+    }
+
+    .info-content p {
+        margin: 0;
+        color: #666;
+    }
+
+    .social-links {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .social-link {
+        width: 40px;
+        height: 40px;
+        background: var(--primary-color);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .social-link:hover {
+        background: var(--secondary-color);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .success-message {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 25px;
+        text-align: center;
+    }
+
+    .map-container {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+        margin-top: 30px;
+    }
+
+    .map-placeholder {
+        background: #e9ecef;
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        font-style: italic;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="contact-hero">
+    <div class="container">
+        <h1 class="contact-title">Contact Us</h1>
+        <p class="lead">We're here to help you with any questions about KCET admissions</p>
+    </div>
+</section>
+
+<div class="container contact-container">
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col-md-8">
+            <div class="contact-card">
+                <h3 class="mb-4">Send us a Message</h3>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="success-message">
+                            <i class="fas fa-check-circle me-2"></i>{{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="POST" class="contact-form" id="contactForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" name="name" class="form-control" 
+                                       placeholder="Enter your full name" required
+                                       value="{{ request.POST.name }}">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Email Address *</label>
+                                <input type="email" name="email" class="form-control" 
+                                       placeholder="Enter your email" required
+                                       value="{{ request.POST.email }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subject</label>
+                        <select name="subject" class="form-select">
+                            <option value="">Select a subject</option>
+                            <option value="General Inquiry">General Inquiry</option>
+                            <option value="Technical Support">Technical Support</option>
+                            <option value="Data Correction">Data Correction</option>
+                            <option value="Partnership">Partnership</option>
+                            <option value="Feedback">Feedback</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Message *</label>
+                        <textarea name="message" class="form-control" 
+                                  placeholder="Tell us how we can help you..." 
+                                  rows="5" required>{{ request.POST.message }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="newsletter" name="newsletter">
+                            <label class="form-check-label" for="newsletter">
+                                Subscribe to our newsletter for updates and tips
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <i class="fas fa-paper-plane me-1"></i>Send Message
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="col-md-4">
+            <div class="contact-info">
+                <h4 class="mb-4">Get in Touch</h4>
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Our Office</h5>
+                        <p>
+                            123 Education Street<br>
+                            Bangalore, Karnataka 560001<br>
+                            India
+                        </p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Phone Number</h5>
+                        <p>+91 98765 43210</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Email Address</h5>
+                        <p>support@kcetportal.com</p>
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="info-content">
+                        <h5>Working Hours</h5>
+                        <p>
+                            Monday - Friday: 9:00 AM - 6:00 PM<br>
+                            Saturday: 10:00 AM - 4:00 PM<br>
+                            Sunday: Closed
+                        </p>
+                    </div>
+                </div>
+
+                <div class="social-links">
+                    <a href="#" class="social-link">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                    <a href="#" class="social-link">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="map-container">
+        <div class="map-placeholder">
+            <i class="fas fa-map-marked-alt me-2"></i>
+            Interactive Map Would Appear Here
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Form submission handling
+        $('#contactForm').on('submit', function(e) {
+            const submitBtn = $('#submitBtn');
+            
+            // Show loading state
+            submitBtn.html('<i class="fas fa-spinner fa-spin me-1"></i>Sending...');
+            submitBtn.prop('disabled', true);
+
+            // You can add additional validation here if needed
+        });
+
+        // Auto-fill subject based on message content
+        $('textarea[name="message"]').on('blur', function() {
+            const message = $(this).val().toLowerCase();
+            const subjectSelect = $('select[name="subject"]');
+            
+            if (message.includes('technical') || message.includes('bug') || message.includes('error')) {
+                subjectSelect.val('Technical Support');
+            } else if (message.includes('data') || message.includes('wrong') || message.includes('correct')) {
+                subjectSelect.val('Data Correction');
+            } else if (message.includes('partner') || message.includes('collaborat')) {
+                subjectSelect.val('Partnership');
+            } else if (message.includes('feedback') || message.includes('suggest')) {
+                subjectSelect.val('Feedback');
+            }
+        });
+
+        // Character counter for message
+        $('textarea[name="message"]').on('input', function() {
+            const length = $(this).val().length;
+            const counter = $(this).siblings('.char-counter') || $('<small class="char-counter text-muted"></small>').insertAfter($(this));
+            
+            if (length > 0) {
+                $('.char-counter').text(`${length} characters`);
+            } else {
+                $('.char-counter').remove();
+            }
+        });
+    });
+</script>
+{% endblock %}

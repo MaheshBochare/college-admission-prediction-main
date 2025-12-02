@@ -1,0 +1,396 @@
+<!-- templates/seat_matrix.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Seat Matrix - KCET Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .filters-section {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .seat-matrix-table {
+        background: white;
+        border-radius: 12px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+
+    .table-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 20px;
+    }
+
+    .table-header h3 {
+        margin: 0;
+        font-size: 1.4rem;
+    }
+
+    .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .matrix-table th {
+        background: #f8f9fa;
+        padding: 15px;
+        text-align: center;
+        font-weight: 600;
+        border-bottom: 2px solid #dee2e6;
+        color: var(--secondary-color);
+    }
+
+    .matrix-table td {
+        padding: 12px 15px;
+        text-align: center;
+        border-bottom: 1px solid #e9ecef;
+        transition: var(--transition);
+    }
+
+    .matrix-table tbody tr:hover {
+        background-color: rgba(67, 97, 238, 0.05);
+    }
+
+    .college-info {
+        text-align: left;
+        font-weight: 500;
+    }
+
+    .college-name {
+        color: var(--secondary-color);
+        font-weight: 600;
+    }
+
+    .college-code {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .seat-count {
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 6px;
+        display: inline-block;
+        min-width: 50px;
+    }
+
+    .seat-available {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .seat-limited {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .seat-full {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .stats-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .export-btn {
+        background: var(--success-color);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .export-btn:hover {
+        background: #27ae60;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-sm);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-chair"></i>Seat Matrix
+    </h1>
+    <div>
+        <button class="export-btn" onclick="exportSeatMatrix()">
+            <i class="fas fa-file-excel"></i>Export Excel
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-cards">
+    <div class="stat-card">
+        <div class="stat-number">{{ filtered_data|length }}</div>
+        <div class="stat-label">Colleges Found</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">
+            {% with total_seats=0 %}
+                {% for item in filtered_data %}
+                    {% with item.TOTAL|add:0 as seats %}
+                        {% if seats %}
+                            {{ total_seats|add:seats }}
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
+            {% endwith %}
+        </div>
+        <div class="stat-label">Total Seats</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ Branches|length }}</div>
+        <div class="stat-label">Available Branches</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ College_Codes|length }}</div>
+        <div class="stat-label">Colleges</div>
+    </div>
+</div>
+
+<!-- Filters Section -->
+<div class="filters-section">
+    <form method="GET" action="">
+        <div class="filter-row">
+            <div class="filter-group">
+                <label class="filter-label">Branches</label>
+                <select name="Branches" id="Branches" class="form-select select2" multiple>
+                    {% for branch in Branches %}
+                        <option value="{{ branch }}" {% if branch in selected_branchess %}selected{% endif %}>{{ branch }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">College Codes</label>
+                <select name="CollegeCodes" id="CollegeCodes" class="form-select select2" multiple>
+                    {% for code in College_Codes %}
+                        <option value="{{ code }}" {% if code in selected_College_Code %}selected{% endif %}>{{ code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-actions">
+            <button type="button" class="btn btn-outline-secondary" onclick="resetFilters()">
+                <i class="fas fa-undo me-2"></i>Reset
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter me-2"></i>Apply Filters
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Seat Matrix Table -->
+{% if filtered_data %}
+    {% for item in filtered_data %}
+    <div class="seat-matrix-table">
+        <div class="table-header">
+            <h3>{{ item.collegename }} - {{ item.Branch }}</h3>
+            <p class="mb-0">College Code: {{ item.College_Code }} | Total Seats: <strong>{{ item.TOTAL }}</strong></p>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Seats Available</th>
+                        <th>Category</th>
+                        <th>Seats Available</th>
+                        <th>Category</th>
+                        <th>Seats Available</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1G</strong></td>
+                        <td><span class="seat-count {% if item.seats_1G and item.seats_1G > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_1G|default:"0" }}</span></td>
+                        
+                        <td><strong>2AG</strong></td>
+                        <td><span class="seat-count {% if item.seats_2AG and item.seats_2AG > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_2AG|default:"0" }}</span></td>
+                        
+                        <td><strong>3AG</strong></td>
+                        <td><span class="seat-count {% if item.seats_3AG and item.seats_3AG > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_3AG|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>1K</strong></td>
+                        <td><span class="seat-count {% if item.seats_1K and item.seats_1K > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_1K|default:"0" }}</span></td>
+                        
+                        <td><strong>2AK</strong></td>
+                        <td><span class="seat-count {% if item.seats_2AK and item.seats_2AK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_2AK|default:"0" }}</span></td>
+                        
+                        <td><strong>3AK</strong></td>
+                        <td><span class="seat-count {% if item.seats_3AK and item.seats_3AK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_3AK|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>1R</strong></td>
+                        <td><span class="seat-count {% if item.seats_1R and item.seats_1R > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_1R|default:"0" }}</span></td>
+                        
+                        <td><strong>2AR</strong></td>
+                        <td><span class="seat-count {% if item.seats_2AR and item.seats_2AR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_2AR|default:"0" }}</span></td>
+                        
+                        <td><strong>3AR</strong></td>
+                        <td><span class="seat-count {% if item.seats_3AR and item.seats_3AR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_3AR|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>2BG</strong></td>
+                        <td><span class="seat-count {% if item.seats_2BG and item.seats_2BG > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_2BG|default:"0" }}</span></td>
+                        
+                        <td><strong>3BG</strong></td>
+                        <td><span class="seat-count {% if item.seats_3BG and item.seats_3BG > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_3BG|default:"0" }}</span></td>
+                        
+                        <td><strong>GM</strong></td>
+                        <td><span class="seat-count {% if item.seats_GM and item.seats_GM > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_GM|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>2BK</strong></td>
+                        <td><span class="seat-count {% if item.seats_2BK and item.seats_2BK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_2BK|default:"0" }}</span></td>
+                        
+                        <td><strong>3BK</strong></td>
+                        <td><span class="seat-count {% if item.seats_3BK and item.seats_3BK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_3BK|default:"0" }}</span></td>
+                        
+                        <td><strong>GMK</strong></td>
+                        <td><span class="seat-count {% if item.seats_GMK and item.seats_GMK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_GMK|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>2BR</strong></td>
+                        <td><span class="seat-count {% if item.seats_2BR and item.seats_2BR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_2BR|default:"0" }}</span></td>
+                        
+                        <td><strong>3BR</strong></td>
+                        <td><span class="seat-count {% if item.seats_3BR and item.seats_3BR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_3BR|default:"0" }}</span></td>
+                        
+                        <td><strong>GMR</strong></td>
+                        <td><span class="seat-count {% if item.seats_GMR and item.seats_GMR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_GMR|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>SCG</strong></td>
+                        <td><span class="seat-count {% if item.seats_SCG and item.seats_SCG > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_SCG|default:"0" }}</span></td>
+                        
+                        <td><strong>STG</strong></td>
+                        <td><span class="seat-count {% if item.seats_STG and item.seats_STG > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_STG|default:"0" }}</span></td>
+                        
+                        <td><strong>SNQ</strong></td>
+                        <td><span class="seat-count {% if item.seats_SNQ and item.seats_SNQ > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_SNQ|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>SCK</strong></td>
+                        <td><span class="seat-count {% if item.seats_SCK and item.seats_SCK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_SCK|default:"0" }}</span></td>
+                        
+                        <td><strong>STK</strong></td>
+                        <td><span class="seat-count {% if item.seats_STK and item.seats_STK > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_STK|default:"0" }}</span></td>
+                        
+                        <td><strong>TOTAL</strong></td>
+                        <td><span class="seat-count seat-available">{{ item.TOTAL|default:"0" }}</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>SCR</strong></td>
+                        <td><span class="seat-count {% if item.seats_SCR and item.seats_SCR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_SCR|default:"0" }}</span></td>
+                        
+                        <td><strong>STR</strong></td>
+                        <td><span class="seat-count {% if item.seats_STR and item.seats_STR > 0 %}seat-available{% else %}seat-full{% endif %}">{{ item.seats_STR|default:"0" }}</span></td>
+                        
+                        <td colspan="2"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle me-2"></i>
+        No seat matrix data found for the selected filters.
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        $('.select2').select2({
+            placeholder: "Select options",
+            allowClear: true,
+            width: '100%'
+        });
+    });
+
+    function resetFilters() {
+        $('.select2').val(null).trigger('change');
+    }
+
+    function exportSeatMatrix() {
+        const branches = $('#Branches').val() || [];
+        const collegeCodes = $('#CollegeCodes').val() || [];
+        
+        const params = new URLSearchParams();
+        branches.forEach(branch => params.append('branches', branch));
+        collegeCodes.forEach(code => params.append('college_codes', code));
+        
+        window.open(`/api/seat-matrix/export/?${params.toString()}`, '_blank');
+    }
+</script>
+{% endblock %}

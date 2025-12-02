@@ -1,0 +1,410 @@
+<!-- templates/home.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - KCET Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        margin-bottom: 50px;
+        border-radius: 0 0 30px 30px;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.3rem;
+        margin-bottom: 30px;
+        opacity: 0.9;
+    }
+
+    .search-container {
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-input {
+        padding: 15px 50px 15px 20px;
+        border-radius: 50px;
+        border: none;
+        font-size: 1.1rem;
+        width: 100%;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .search-btn {
+        position: absolute;
+        right: 5px;
+        top: 5px;
+        background: var(--gradient-primary);
+        border: none;
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: var(--transition);
+    }
+
+    .search-btn:hover {
+        background: var(--gradient-accent);
+        transform: scale(1.1);
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin: 50px 0;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary-color);
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+    }
+
+    .feature-title {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--secondary-color);
+    }
+
+    .stats-section {
+        background: white;
+        padding: 50px 0;
+        border-radius: 20px;
+        margin: 50px 0;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 20px;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        color: var(--dark-color);
+        font-weight: 500;
+    }
+
+    .search-results {
+        margin-top: 30px;
+    }
+
+    .result-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .result-card:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .college-name {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--secondary-color);
+        margin-bottom: 10px;
+    }
+
+    .college-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+    }
+
+    .detail-item i {
+        color: var(--primary-color);
+        width: 16px;
+    }
+
+    .quick-links {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin: 30px 0;
+    }
+
+    .quick-link {
+        background: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        text-decoration: none;
+        color: var(--dark-color);
+        font-weight: 500;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .quick-link:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1 class="hero-title">KCET College Analyzer</h1>
+        <p class="hero-subtitle">Find the perfect college with comprehensive cutoff analysis, seat matrix, and prediction tools</p>
+        
+        <div class="search-container">
+            <form method="GET" action="{% url 'home' %}">
+                <div class="search-box">
+                    <input type="text" name="q" class="search-input" placeholder="Search colleges, branches, locations..." 
+                           value="{{ query }}" id="searchInput">
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Quick Links -->
+    {% if quick_links %}
+    <div class="quick-links">
+        {% for link in quick_links %}
+        <a href="{{ link.url }}" class="quick-link" target="_blank">
+            <i class="{{ link.icon }}"></i>
+            {{ link.title }}
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Search Results -->
+    {% if query %}
+    <div class="search-results">
+        <h3 class="mb-4">Search Results for "{{ query }}"</h3>
+        
+        {% if search_results %}
+            {% for result in search_results %}
+            <div class="result-card">
+                <div class="college-name">{{ result.college }}</div>
+                <div class="college-details">
+                    <div class="detail-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>{{ result.location }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>{{ result.branches }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-rupee-sign"></i>
+                        <span>{{ result.fee }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-star"></i>
+                        <span>{{ result.rating }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Cutoff: {{ result.cutoff }}</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-sm btn-outline-primary">View Details</a>
+                    <a href="#" class="btn btn-sm btn-outline-primary">Cutoff Analysis</a>
+                    <a href="#" class="btn btn-sm btn-outline-primary">Seat Matrix</a>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Pagination -->
+            {% if search_page.has_other_pages %}
+            <nav aria-label="Search results pagination">
+                <ul class="pagination justify-content-center">
+                    {% if search_page.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ query }}&page={{ search_page.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in search_page.paginator.page_range %}
+                    {% if search_page.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ query }}&page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if search_page.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?q={{ query }}&page={{ search_page.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle me-2"></i>
+                No colleges found matching your search criteria.
+            </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Features Grid -->
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h3 class="feature-title">Cutoff Analysis</h3>
+            <p>Comprehensive analysis of previous year cutoffs with advanced filtering and sorting options.</p>
+            <a href="{% url 'cutoff_analyzer' %}" class="btn btn-primary mt-3">Explore</a>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-chair"></i>
+            </div>
+            <h3 class="feature-title">Seat Matrix</h3>
+            <p>Detailed seat availability across categories and colleges with real-time updates.</p>
+            <a href="{% url 'seat_matrix' %}" class="btn btn-primary mt-3">View Matrix</a>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <h3 class="feature-title">College Predictor</h3>
+            <p>Predict your college based on rank and category with accurate allocation algorithms.</p>
+            <a href="{% url 'predictor' %}" class="btn btn-primary mt-3">Predict Now</a>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    {% if statistics %}
+    <div class="stats-section">
+        <div class="container">
+            <h2 class="text-center mb-5">KCET Insights</h2>
+            <div class="row">
+                {% for stat in statistics %}
+                <div class="col-md-3 col-6">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ stat.value }}</div>
+                        <div class="stat-label">{{ stat.title }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Featured Colleges -->
+    {% if featured_colleges %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="mb-0"><i class="fas fa-star me-2"></i>Featured Colleges</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for college in featured_colleges %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">{{ college.name }}</h5>
+                            <p class="card-text">{{ college.description|truncatewords:30 }}</p>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <a href="#" class="btn btn-sm btn-outline-primary">View Details</a>
+                            <a href="#" class="btn btn-sm btn-outline-primary ms-2">Check Cutoff</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Search suggestions
+    $(document).ready(function() {
+        $('#searchInput').on('input', function() {
+            const query = $(this).val();
+            if (query.length > 2) {
+                $.get('/api/search/suggestions/', {q: query}, function(data) {
+                    // Implement search suggestions UI here
+                    console.log('Suggestions:', data.suggestions);
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

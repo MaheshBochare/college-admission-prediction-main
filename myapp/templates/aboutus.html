@@ -1,0 +1,318 @@
+<!-- templates/aboutus.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Us - KCET Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-hero {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 50px;
+    }
+
+    .about-title {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .about-subtitle {
+        font-size: 1.3rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .feature-section {
+        margin: 60px 0;
+    }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: var(--secondary-color);
+    }
+
+    .team-section {
+        background: white;
+        padding: 60px 0;
+        border-radius: 20px;
+        margin: 50px 0;
+    }
+
+    .team-member {
+        text-align: center;
+        padding: 30px;
+    }
+
+    .member-photo {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: var(--gradient-primary);
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 3rem;
+    }
+
+    .member-name {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--secondary-color);
+    }
+
+    .member-role {
+        color: var(--primary-color);
+        font-weight: 500;
+        margin-bottom: 15px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        margin: 50px 0;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .contact-info {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 50px;
+        border-radius: 20px;
+        margin: 50px 0;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .contact-icon {
+        font-size: 1.5rem;
+        margin-right: 15px;
+        width: 40px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="about-hero">
+    <div class="container">
+        <h1 class="about-title">About KCET Portal</h1>
+        <p class="about-subtitle">
+            Empowering students with data-driven insights for smarter college choices and career decisions.
+        </p>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Mission Section -->
+    <div class="row align-items-center feature-section">
+        <div class="col-md-6">
+            <h2 class="mb-4">Our Mission</h2>
+            <p class="lead">
+                To provide comprehensive, accurate, and accessible information that helps KCET aspirants 
+                make informed decisions about their engineering college admissions.
+            </p>
+            <p>
+                We believe that every student deserves access to transparent data and intelligent tools 
+                that can guide them toward the best educational opportunities based on their rank, 
+                preferences, and career aspirations.
+            </p>
+        </div>
+        <div class="col-md-6 text-center">
+            <div class="feature-icon">
+                <i class="fas fa-bullseye"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">10,000+</div>
+            <div class="stat-label">Students Helped</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">200+</div>
+            <div class="stat-label">Colleges Covered</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">5 Years</div>
+            <div class="stat-label">Cutoff Data</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">98%</div>
+            <div class="stat-label">Accuracy Rate</div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row feature-section">
+        <div class="col-md-4 text-center mb-5">
+            <div class="feature-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h4 class="feature-title">Cutoff Analysis</h4>
+            <p>
+                Comprehensive analysis of previous year cutoffs with advanced filtering 
+                and trend analysis to help you understand admission patterns.
+            </p>
+        </div>
+        <div class="col-md-4 text-center mb-5">
+            <div class="feature-icon">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <h4 class="feature-title">College Predictor</h4>
+            <p>
+                Intelligent prediction algorithm that suggests the most likely college 
+                allocations based on your rank, category, and branch preferences.
+            </p>
+        </div>
+        <div class="col-md-4 text-center mb-5">
+            <div class="feature-icon">
+                <i class="fas fa-chair"></i>
+            </div>
+            <h4 class="feature-title">Seat Matrix</h4>
+            <p>
+                Detailed seat availability across all categories and colleges, 
+                helping you understand the competition and make strategic choices.
+            </p>
+        </div>
+    </div>
+
+    <!-- Team Section -->
+    <div class="team-section">
+        <div class="container">
+            <h2 class="text-center mb-5">Our Team</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="team-member">
+                        <div class="member-photo">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">John Doe</div>
+                        <div class="member-role">Founder & CEO</div>
+                        <p>10+ years in educational technology and data analytics.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="team-member">
+                        <div class="member-photo">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">Jane Smith</div>
+                        <div class="member-role">Data Scientist</div>
+                        <p>Expert in machine learning and predictive analytics.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="team-member">
+                        <div class="member-photo">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="member-name">Mike Johnson</div>
+                        <div class="member-role">Product Manager</div>
+                        <p>Passionate about creating user-centric educational tools.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="contact-info">
+        <div class="row">
+            <div class="col-md-8">
+                <h3 class="mb-4">Get In Touch</h3>
+                <p class="mb-4">
+                    Have questions or suggestions? We'd love to hear from you. 
+                    Reach out to us through any of the following channels.
+                </p>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div>
+                        <strong>Email</strong><br>
+                        support@kcetportal.com
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div>
+                        <strong>Phone</strong><br>
+                        +91 98765 43210
+                    </div>
+                </div>
+                
+                <div class="contact-item">
+                    <div class="contact-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <strong>Address</strong><br>
+                        123 Education Street, Bangalore, Karnataka 560001
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <a href="{% url 'contact' %}" class="btn btn-light btn-lg mt-3">
+                    <i class="fas fa-paper-plane me-2"></i>Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
